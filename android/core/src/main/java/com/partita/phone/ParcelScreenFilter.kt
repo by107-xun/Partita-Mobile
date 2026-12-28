@@ -36,8 +36,18 @@ object ParcelScreenFilter {
     )
 
     private val CHROME_LINE_RE = Regex(
-        "^(?:查全网电商包裹|不漏取|查全网电商包裹\\s*不漏取|搜索|取包裹|寄包裹|同城闪送.*|出库码|裹酱积分|万人团|欢乐赢红包|菜鸟回收|菜鸟果园|更多|查收\\s*\\d+(?:.*寄退\\s*\\d+)?|寄退\\s*\\d+|设置|到站包裹(?:\\s*\\d+\\s*件)?|在途包裹(?:\\s*\\d+\\s*件)?|待取包裹(?:\\s*\\d+\\s*件)?|运输中\\s*\\d+\\s*件|待取件\\s*\\d+\\s*件|拼多多\\s*快速添加|快速添加|拼多多、抖音包裹不漏取.*|点击添加.*|全部包裹|全部|待取件|待收货|近期签收|去取件|去寄件|身份码(?:取件)?|左滑查看更多|备注|隐藏|删除|运单号查过的包裹|.*，按钮|相册|扫一扫|发现|new|99\\+|\\d+\\s*小时后|\\d{1,3}%概率.*送达|预计(?:今|明|后)天.*送达|号\\s*号|5G\\s+5G.*|\\d{1,3}\\s+\\d{1,3}|\\d{2,3}\\.\\d{2,3}|淘|已接单|管家|首页|消息|我的|包裹|寄件|展开|收起|复制|复制单号|联系驿站|联系快递员|分享|扫码取件|一键取件|\\d{1,2}:\\d{2})$",
+        "^(?:查全网电商包裹|不漏取|查全网电商包裹\\s*不漏取|搜索|取包裹|寄包裹|同城闪送.*|出库码|裹酱积分|万人团|欢乐赢红包|菜鸟回收|菜鸟果园|清旧物|旧物回收|包裹星球|搬家拉货|更多|寄退\\s*\\d+|设置|拼多多\\s*快速添加|快速添加|拼多多、抖音包裹不漏取.*|点击添加.*|全部包裹|全部|待取件|待收货|去取件|去寄件|身份码(?:取件)?|左滑查看更多|备注|隐藏|删除|运单号查过的包裹|.*，按钮|相册|扫一扫|发现|new|99\\+|\\d+\\s*小时后|\\d{1,3}%概率.*送达|预计(?:今|明|后)天.*送达|号\\s*号|5G\\s+5G.*|\\d{1,3}\\s+\\d{1,3}|\\d{2,3}\\.\\d{2,3}|淘|已接单|管家|首页|消息|我的|包裹|寄件|收起|复制|复制单号|联系驿站|联系快递员|分享|扫码取件|一键取件|\\d{1,2}:\\d{2})$",
         RegexOption.IGNORE_CASE,
+    )
+
+    // 菜鸟首页对账关键标记：保留供 PC 端识别「待取清单已完整枚举/已清零/被折叠」
+    private val HOME_RECONCILE_MARKER_RE = Regex(
+        "^(?:(?:到站包裹|待取包裹|待取件|在途包裹|运输中)\\s*\\d{1,2}\\s*件|查收\\s*\\d{1,2}(?:\\s*[·•]\\s*寄退\\s*\\d{1,2})?|近日签收|近期签收|历史包裹|全部包裹[，,\\s]*\\d{1,4}\\s*件|暂无待取(?:包裹|快递)?|暂无(?:待收|可取)?包裹|当前无待取|全部(?:包裹)?已取完|没有待取(?:包裹|快递)|展开(?:全部|更多)?|查看全部(?:\\s*\\d+\\s*件)?|还有\\s*\\d+\\s*[个件](?:包裹|待取)?)$",
+        RegexOption.IGNORE_CASE,
+    )
+
+    private val POST_READY_BOUNDARY_RE = Regex(
+        "^(?:近日签收|近期签收|历史包裹|全部包裹[，,\\s]*\\d{1,4}\\s*件)$",
     )
 
     private val AD_FEED_DIVIDER_RE = Regex(
@@ -116,8 +126,18 @@ object ParcelScreenFilter {
                 continue
             }
             val hardId = lineHasHardId(line)
-            if (inAdFeed && !hardId) continue
-            if (!hardId) {
+            val isHomeMarker = HOME_RECONCILE_MARKER_RE.matches(lineClean)
+            if (POST_READY_BOUNDARY_RE.matches(lineClean)) {
+                if (lineClean != lastLine && kept.size < 45) {
+                    kept.add(lineClean)
+                    lastLine = lineClean
+                }
+                // 保留「近日签收 / 全部包裹，N件」供对账，同时拦截其下方混入的推荐/选车广告
+                inAdFeed = true
+                continue
+            }
+            if (inAdFeed && !hardId && !isHomeMarker) continue
+            if (!hardId && !isHomeMarker) {
                 if (CHROME_LINE_RE.matches(lineClean)) continue
                 if (AD_NOISE_RE.containsMatchIn(line) && !HARD_STATUS_RE.containsMatchIn(line)) continue
             }
@@ -131,12 +151,13 @@ object ParcelScreenFilter {
         val result = kept.joinToString("\n").take(2200).trim()
         val hasHardId = kept.any { lineHasHardId(it) }
         val hasStatus = HARD_STATUS_RE.containsMatchIn(result) || PICKED_UP_RE.containsMatchIn(result)
+        val hasReconcileHome = kept.any { HOME_RECONCILE_MARKER_RE.matches(it.trimEnd('，', ',', '。', '、').trim()) }
 
         if (pkg in NEGATIVE_SCREEN_PACKAGES) {
             if (!hasHardId && !Regex("快递|驿站|丰巢|菜鸟|包裹").containsMatchIn(result)) return null
             if (!hasHardId && !PICKED_UP_RE.containsMatchIn(result)) return null
         } else {
-            if (!hasHardId && !hasStatus) return null
+            if (!hasHardId && !hasStatus && !hasReconcileHome) return null
         }
 
         return result

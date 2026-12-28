@@ -151,5 +151,45 @@ class ParcelScreenFilterTest {
         assertFalse(text.contains("超时享权益"))
         assertFalse(text.contains("积分当钱花"))
         assertFalse(text.contains("扫一扫"))
+        assertTrue(text.contains("到站包裹 1件"))
+        assertTrue(text.contains("查收3"))
+    }
+
+    @Test
+    fun keepsCainiaoReconcileMarkersAndBlocksPostRecentAds() {
+        val homeAfterPickup = listOf(
+            "清旧物",
+            "包裹星球",
+            "查收 1",
+            "菜鸟驿站",
+            "青石大学菜鸟驿站",
+            "12-3-4567",
+            "示例零食礼盒_",
+            "申通快递 | 已入站1天",
+            "近日签收",
+            "全部包裹，18件",
+            "线上选车全程手机操作，车型丰富又齐全",
+            "热门精选商品推荐",
+        )
+        val clean = ParcelScreenFilter.extractCleanParcelText("com.cainiao.wireless", homeAfterPickup)
+        assertNotNull(clean)
+        val text = clean!!
+        assertTrue(text.contains("查收 1"))
+        assertTrue(text.contains("12-3-4567"))
+        assertTrue(text.contains("近日签收"))
+        assertTrue(text.contains("全部包裹，18件"))
+        assertFalse(text.contains("线上选车"))
+        assertFalse(text.contains("热门精选"))
+        assertFalse(text.contains("包裹星球"))
+
+        val emptyHome = listOf(
+            "查收 0",
+            "近日签收",
+            "全部包裹，19件",
+        )
+        val cleanEmpty = ParcelScreenFilter.extractCleanParcelText("com.cainiao.wireless", emptyHome)
+        assertNotNull(cleanEmpty)
+        assertTrue(cleanEmpty!!.contains("查收 0"))
+        assertTrue(cleanEmpty.contains("近日签收"))
     }
 }

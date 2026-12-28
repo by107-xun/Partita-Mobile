@@ -3033,7 +3033,7 @@ class ArCompanionActivity : ComponentActivity(), SensorEventListener {
             }
             return
         }
-        avatarImage.setImageResource(android.R.drawable.sym_def_app_icon)
+        avatarImage.setImageResource(R.mipmap.ic_launcher)
     }
 
     private fun wrapRad(rad: Float): Float {
