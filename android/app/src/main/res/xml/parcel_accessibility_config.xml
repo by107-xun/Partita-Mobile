@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<accessibility-service xmlns:android="http://schemas.android.com/apk/res/android"
+    android:accessibilityEventTypes="typeWindowStateChanged|typeWindowContentChanged"
+    android:accessibilityFeedbackType="feedbackGeneric"
+    android:accessibilityFlags="flagDefault|flagReportViewIds"
+    android:canPerformGestures="false"
+    android:canRetrieveWindowContent="true"
+    android:description="@string/parcel_accessibility_desc"
+    android:notificationTimeout="450"
+    android:packageNames="com.cainiao.wireless,com.sf.activity,com.fcbox.hivebox,com.zto.app,com.yto.express,com.sto.express,com.yunda.client,com.ems.client,com.jtexpress.cn,com.vivo.hiboard,com.vivo.aiengine,com.vivo.ai.copilot" />

@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="parcel_accessibility_desc">仅在你主动打开菜鸟、顺丰、丰巢等快递页面时只读同步单号、取件码与签收状态（自动过滤广告，遇密码或支付页立即拦截，不触碰微信、银行及其他应用）。</string>
+</resources>

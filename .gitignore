@@ -1,0 +1,25 @@
+# Secrets, certificates, and local configs
+secrets/
+*.pem
+*.key
+relay/config.json
+relay/relay.pid
+relay/relay.log*
+relay/relay.err
+
+# Python
+.venv/
+__pycache__/
+*.pyc
+
+# Android
+android/.gradle/
+android/build/
+android/*/build/
+android/local.properties
+android/*.jks
+android/*.keystore
+android/keystore.properties
+*.apk
+.idea/
+*.iml
