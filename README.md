@@ -1,6 +1,6 @@
 # Partita Mobile & Watch Companion + Relay
 
-Android 手机端、Wear OS 手表端与自建加密中转服务仓库，配合 [Partita 桌面端](https://github.com/by107-xun/soul-link) 使用。
+Android 手机端、Wear OS 手表端与自建加密中转服务仓库，配合 [Partita 桌面端](https://github.com/by107-xun/Partita) 使用。
 
 - 开源协议：[MIT License](./LICENSE)
 
