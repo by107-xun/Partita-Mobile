@@ -2187,7 +2187,7 @@ class PhoneService : Service() {
         val tag = if (angle.isNotBlank()) " · $angle" else ""
         val title = if (whispered) "🎧 桌宠耳语$tag" else "💬 桌宠悄悄说$tag"
         val b = Notification.Builder(this, COMPANION_CHANNEL)
-            .setSmallIcon(android.R.drawable.ic_dialog_info)
+            .setSmallIcon(R.drawable.ic_stat_partita)
             .setContentTitle(title)
             .setContentText(text)
             .setStyle(Notification.BigTextStyle().bigText(text))
@@ -2453,7 +2453,7 @@ class PhoneService : Service() {
         val open = PendingIntent.getActivity(this, 6, Intent(this, MainActivity::class.java), PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
         val stableTag = dedupKey.trim().ifEmpty { "${normalizeNoticeText(title)}|${normalizeNoticeText(text)}" }.take(80)
         val b = Notification.Builder(this, channel)
-            .setSmallIcon(android.R.drawable.ic_dialog_info).setContentTitle(title.ifBlank { "桌宠" }).setContentText(text)
+            .setSmallIcon(R.drawable.ic_stat_partita).setContentTitle(title.ifBlank { "桌宠" }).setContentText(text)
             .setStyle(Notification.BigTextStyle().bigText(text)).setContentIntent(open).setAutoCancel(true)
         if (channel == TIMED_CHANNEL) b.setCategory(Notification.CATEGORY_REMINDER)
         getSystemService(NotificationManager::class.java).notify(stableTag, NOTICE_NOTE_BASE, b.build())
@@ -2470,7 +2470,7 @@ class PhoneService : Service() {
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
         )
         val b = Notification.Builder(this, TIMED_CHANNEL)
-            .setSmallIcon(android.R.drawable.ic_menu_camera)
+            .setSmallIcon(R.drawable.ic_stat_partita)
             .setContentTitle("桌宠想看一眼")
             .setContentText("点击拍照：$goal")
             .setContentIntent(open)
@@ -2486,7 +2486,7 @@ class PhoneService : Service() {
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
         )
         val b = Notification.Builder(this, AMBIENT_CHANNEL)
-            .setSmallIcon(android.R.drawable.ic_menu_view)
+            .setSmallIcon(R.drawable.ic_stat_partita)
             .setContentTitle("👓 $title")
             .setContentText(summary)
             .setStyle(Notification.BigTextStyle().bigText(summary))
@@ -2504,7 +2504,7 @@ class PhoneService : Service() {
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
         )
         val b = Notification.Builder(this, TIMED_CHANNEL)
-            .setSmallIcon(android.R.drawable.ic_menu_camera)
+            .setSmallIcon(R.drawable.ic_stat_partita)
             .setContentTitle("📄 多页连拍补料：$title")
             .setContentText(spec.ifBlank { "点开即可连续拍摄多页材料，大脑自动拉直去阴影并合并 PDF" })
             .setContentIntent(open)
@@ -2533,7 +2533,7 @@ class PhoneService : Service() {
             )
         }
         val b = Notification.Builder(this, TIMED_CHANNEL)
-            .setSmallIcon(android.R.drawable.ic_menu_agenda)
+            .setSmallIcon(R.drawable.ic_stat_partita)
             .setContentTitle("📄 材料整理核对卡（点确认立刻续跑）")
             .setContentText(summary)
             .setStyle(Notification.BigTextStyle().bigText(summary))
@@ -2565,7 +2565,7 @@ class PhoneService : Service() {
         if (!liveOn) {
             if (offHint.isEmpty()) { nm.cancel(LIVE_NOTE_ID); return }
             nm.notify(LIVE_NOTE_ID, Notification.Builder(this, LIVE_CHANNEL)
-                .setSmallIcon(android.R.drawable.ic_menu_help).setContentTitle("实时答题关了").setContentText(offHint)
+                .setSmallIcon(R.drawable.ic_stat_partita).setContentTitle("实时答题关了").setContentText(offHint)
                 .setStyle(Notification.BigTextStyle().bigText(offHint)).setContentIntent(open).setAutoCancel(true).build())
             return
         }
@@ -2578,7 +2578,7 @@ class PhoneService : Service() {
         val title = if (liveQ.isEmpty()) "⚡ 实时答题开着" else "问：$liveQ"
         val text = listOf(liveNote, if (liveQ.isEmpty()) liveA else "$liveA（仅供参考）").filter { it.isNotEmpty() }.joinToString(" · ")
         nm.notify(LIVE_NOTE_ID, Notification.Builder(this, LIVE_CHANNEL)
-            .setSmallIcon(android.R.drawable.ic_menu_help)
+            .setSmallIcon(R.drawable.ic_stat_partita)
             .setContentTitle(title)
             .setContentText(text)
             .setStyle(Notification.BigTextStyle().bigText(text))
@@ -2644,7 +2644,7 @@ class PhoneService : Service() {
             ?: ""
         val open = PendingIntent.getActivity(this, 1, Intent(this, MainActivity::class.java), PendingIntent.FLAG_IMMUTABLE)
         nm.notify(ASKS_NOTE_ID, Notification.Builder(this, ASKS_CHANNEL)
-            .setSmallIcon(android.R.drawable.ic_dialog_info)
+            .setSmallIcon(R.drawable.ic_stat_partita)
             .setContentTitle("桌宠有 ${AsksView.count(a)} 件事等你点头")
             .setContentText(first)
             .setContentIntent(open)
@@ -2814,7 +2814,7 @@ class PhoneService : Service() {
         )
         val builder = Notification.Builder(this, CHANNEL)
             .addAction(Notification.Action.Builder(null, if (talkOn) "结束说话" else "说话", talkIntent).build())
-            .setSmallIcon(android.R.drawable.stat_sys_upload_done)
+            .setSmallIcon(R.drawable.ic_stat_partita)
             .setContentTitle(if (zonePrivacy && !manualPrivacy) "自动隐私中（${zonePlaceName.ifEmpty { "隐私地点" }}）" else "桌宠：$status")
             .setContentText(extra.ifEmpty { lastSent.ifEmpty { "后台运行中" } })
             .setContentIntent(open)

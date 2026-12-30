@@ -1311,7 +1311,7 @@ class WatchService : Service() {
     private fun showReminderNote(tagKey: String, title: String, body: String) {
         val open = PendingIntent.getActivity(this, 3, Intent(this, WatchMainActivity::class.java), PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
         val n = Notification.Builder(this, CH_GLANCE)
-            .setSmallIcon(android.R.drawable.ic_dialog_info)
+            .setSmallIcon(R.drawable.ic_stat_partita)
             .setContentTitle(title)
             .setContentText(body)
             .setStyle(Notification.BigTextStyle().bigText(body))
@@ -1325,7 +1325,7 @@ class WatchService : Service() {
     private fun showGlanceNote(title: String, body: String) {
         val open = PendingIntent.getActivity(this, 2, Intent(this, WatchMainActivity::class.java), PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
         val n = Notification.Builder(this, CH_GLANCE)
-            .setSmallIcon(android.R.drawable.ic_dialog_info)
+            .setSmallIcon(R.drawable.ic_stat_partita)
             .setContentTitle(title)
             .setContentText(body)
             .setStyle(Notification.BigTextStyle().bigText(body))
@@ -1351,7 +1351,7 @@ class WatchService : Service() {
             heartRateBpm?.let { append(" · ❤️$it") }
         }
         val n = Notification.Builder(this, CH_LINK)
-            .setSmallIcon(android.R.drawable.ic_dialog_info)
+            .setSmallIcon(R.drawable.ic_stat_partita)
             .setContentTitle("桌宠手表")
             .setContentText(sub)
             .setOnlyAlertOnce(true)
